@@ -70,13 +70,15 @@ class TimeSeriesBuffer:
         self._IRTYPE = int(meta[4])
         self._num_read = 0
 
-    def read_step(self, node_mask: numpy.ndarray = None
-        ) -> tuple[float, float, numpy.ndarray]:
+    def read_step(self, node_mask: numpy.ndarray = None, min_val: float = None,
+        max_val: float = None) -> tuple[float, float, numpy.ndarray]:
         """Read a single time step.
 
         Arguments:
             node_mask (numpy.ndarray, optional): A boolean array to filter to
                 a subset of nodes.
+            min_val (float, optional): A minimum value to clip the data to.
+            max_val (float, optional): A maximum value to clip the data to.
 
         Returns:
             tuple[float, float, numpy.ndarray]
@@ -95,6 +97,10 @@ class TimeSeriesBuffer:
         self._num_read += 1
         if node_mask is not None:
             data = data[node_mask, :]
+        if min_val is not None:
+            data = numpy.where(data < min_val, min_val, data)
+        if max_val is not None:
+            data = numpy.where(data > max_val, max_val, data)
         return time, it, data
 
     def close(self):
