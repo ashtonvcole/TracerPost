@@ -70,15 +70,14 @@ class TimeSeriesBuffer:
         self._IRTYPE = int(meta[4])
         self._num_read = 0
 
-    def read_step(self, node_mask: numpy.ndarray = None, min_val: float = None,
-        max_val: float = None) -> tuple[float, float, numpy.ndarray]:
+    def read_step(self, node_mask: numpy.ndarray = None,
+        max_mag: float = None) -> tuple[float, float, numpy.ndarray]:
         """Read a single time step.
 
         Arguments:
             node_mask (numpy.ndarray, optional): A boolean array to filter to
-                a subset of nodes.
-            min_val (float, optional): A minimum value to clip the data to.
-            max_val (float, optional): A maximum value to clip the data to.
+                a subset of nodes.\
+            max_mag (float, optional): A maximum magnitude to clip the data to.
 
         Returns:
             tuple[float, float, numpy.ndarray]
@@ -93,14 +92,16 @@ class TimeSeriesBuffer:
         time = float(data[0])
         it = int(data[1])
         data = numpy.loadtxt(self._f, dtype=float, max_rows=self._NP)
-        data = data[:, 1:] # Filter out k, this is not the same as JN
+        data = data[:, 1:] # Filter out k, this is not the same as JN=
         self._num_read += 1
         if node_mask is not None:
             data = data[node_mask, :]
-        if min_val is not None:
-            data = numpy.where(data < min_val, min_val, data)
-        if max_val is not None:
-            data = numpy.where(data > max_val, max_val, data)
+        if max_mag is not None:
+            mags = numpy.sqrt(numpy.einsum('ij,ij->i', data, data))
+            mags_clipped = numpy.clip(mags, None, max_mag) # Handles None gracefully
+            changed = (mags_clipped != mags) & (mags > 0)
+            if numpy.any(changed):
+                data[changed] *= (mags_clipped[changed] / mags[changed])[:, numpy.newaxis]
         return time, it, data
 
     def close(self):
