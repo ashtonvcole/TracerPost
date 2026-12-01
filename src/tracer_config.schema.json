@@ -76,7 +76,8 @@
           "const": 0,
           "default": 0.0,
           "description": "Diffusion is not implemented; must be 0."
-        }
+        },
+        "v-max": {"type": ["number", "null"], "default": null}
       }
     },
     "time-stepping": {

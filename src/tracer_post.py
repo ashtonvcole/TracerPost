@@ -183,12 +183,14 @@ class NodalTimeSeriesField:
     the current time.
     """
 
-    def __init__(self, W, comm, buffer, triangulation, kd, node_mask, scale):
+    def __init__(self, W, comm, buffer, triangulation, kd, node_mask, max_mag,
+        scale):
         self.comm = comm
         self.buffer = buffer  # Only open on rank 0; None elsewhere
         self.triangulation = triangulation
         self.kd = kd
         self.node_mask = node_mask
+        self.max_mag = max_mag
         self.scale = scale
 
         self.va = dx.fem.Function(W)
@@ -206,7 +208,7 @@ class NodalTimeSeriesField:
         # Parse the ASCII record once on rank 0 and broadcast it
         record = None
         if self.comm.rank == 0:
-            record = self.buffer.read_step(self.node_mask)
+            record = self.buffer.read_step(node_mask=self.node_mask, max_mag=self.max_mag)
         self.tb, _, dat = self.comm.bcast(record, root=0)
         interps = [matplotlib.tri.LinearTriInterpolator(
             self.triangulation, dat[:, k]) for k in range(dat.shape[1])]
@@ -346,9 +348,9 @@ def main():
         elevation_buffer.open()
     try:
         velocity = NodalTimeSeriesField(W, comm, velocity_buffer,
-            triangulation, kd, interp_node_mask, phys.velocity_scale)
+            triangulation, kd, interp_node_mask, phys.v_max, phys.velocity_scale)
         elevation = NodalTimeSeriesField(V, comm, elevation_buffer,
-            triangulation, kd, interp_node_mask, 1.0)
+            triangulation, kd, interp_node_mask, None, 1.0)
 
         # If the initial condition was specified as c, convert: iota = c h
         # with h = max(zeta + DP, 0) evaluated at t = 0
