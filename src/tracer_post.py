@@ -184,7 +184,8 @@ class NodalTimeSeriesField:
     """
 
     def __init__(self, W, comm, buffer, triangulation, kd, node_mask, max_mag,
-        scale):
+        scale
+    ):
         self.comm = comm
         self.buffer = buffer  # Only open on rank 0; None elsewhere
         self.triangulation = triangulation
@@ -208,7 +209,8 @@ class NodalTimeSeriesField:
         # Parse the ASCII record once on rank 0 and broadcast it
         record = None
         if self.comm.rank == 0:
-            record = self.buffer.read_step(node_mask=self.node_mask, max_mag=self.max_mag)
+            record = self.buffer.read_step(node_mask=self.node_mask,
+                max_mag=self.max_mag)
         self.tb, _, dat = self.comm.bcast(record, root=0)
         interps = [matplotlib.tri.LinearTriInterpolator(
             self.triangulation, dat[:, k]) for k in range(dat.shape[1])]

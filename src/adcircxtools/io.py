@@ -76,7 +76,7 @@ class TimeSeriesBuffer:
 
         Arguments:
             node_mask (numpy.ndarray, optional): A boolean array to filter to
-                a subset of nodes.\
+                a subset of nodes.
             max_mag (float, optional): A maximum magnitude to clip the data to.
 
         Returns:
@@ -92,7 +92,7 @@ class TimeSeriesBuffer:
         time = float(data[0])
         it = int(data[1])
         data = numpy.loadtxt(self._f, dtype=float, max_rows=self._NP)
-        data = data[:, 1:] # Filter out k, this is not the same as JN=
+        data = data[:, 1:] # Filter out k, this is not the same as JN
         self._num_read += 1
         if node_mask is not None:
             data = data[node_mask, :]
