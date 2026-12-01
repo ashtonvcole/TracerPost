@@ -69,7 +69,7 @@ amplitude = 1.0     # Peak value
 [physics]
 velocity-scale = 1.0  # Multiplier applied to the velocity field
 diffusivity = 0.0     # Not implemented; must be 0
-# v-max = 10.0        # Cap applied to the velocity field
+# v-max = 10.0        # Cap applied to the ADCIRC velocity field
 
 [time-stepping]
 t-final = 86400.0   # Final simulation time [s]. REQUIRED
